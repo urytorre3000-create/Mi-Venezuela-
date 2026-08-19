@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venezuela, mi tierra querida</title>
+<style>
+  :root{
+    --amarillo:#f6c90e;
+    --azul:#1a3c8c;
+    --rojo:#d7263d;
+    --crema:#fdf6e3;
+    --tinta:#2b2b2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Georgia', 'Times New Roman', serif;
+    background:linear-gradient(135deg,#1a3c8c 0%,#2b2b5e 50%,#4a2b5e 100%);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:var(--tinta);
+  }
+  .stage{
+    width:100%;
+    max-width:900px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+  .book{
+    position:relative;
+    width:100%;
+    max-width:760px;
+    aspect-ratio: 4 / 3;
+    background:var(--crema);
+    border-radius:12px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 6px #fff, 0 0 0 10px rgba(0,0,0,.15);
+    overflow:hidden;
+  }
+  .page{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    text-align:center;
+    opacity:0;
+    transform:translateX(40px);
+    transition:opacity .5s ease, transform .5s ease;
+    pointer-events:none;
+  }
+  .page.active{
+    opacity:1;
+    transform:translateX(0);
+    pointer-events:auto;
+  }
+  .page img{
+    max-width:100%;
+    max-height:62%;
+    object-fit:cover;
+    border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .page h2{
+    margin-top:18px;
+    font-size:clamp(1.3rem,3.5vw,2rem);
+    color:var(--azul);
+    letter-spacing:.5px;
+  }
+  .page p{
+    margin-top:8px;
+    font-size:clamp(.9rem,2.2vw,1.1rem);
+    color:#555;
+    font-style:italic;
+    max-width:520px;
+    line-height:1.5;
+  }
+  .page .num{
+    position:absolute;
+    bottom:14px;
+    right:20px;
+    font-size:.85rem;
+    color:#999;
+  }
+  .page .band{
+    position:absolute;
+    top:0;left:0;right:0;
+    height:6px;
+    background:linear-gradient(90deg,var(--amarillo) 0 33%,var(--azul) 33% 66%,var(--rojo) 66% 100%);
+  }
+
+  /* Portada */
+  .cover{
+    background:
+      linear-gradient(rgba(26,60,140,.55), rgba(215,38,61,.45)),
+      url('https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/f1695bf5dab32b33d07994f0983849c43d56559b1fecbee91cf2bac73a1eab5d/image.webp') center/cover no-repeat;
+    color:#fff;
+  }
+  .cover h1{
+    font-size:clamp(1.8rem,5vw,3rem);
+    text-shadow:0 3px 12px rgba(0,0,0,.5);
+    letter-spacing:1px;
+    line-height:1.2;
+  }
+  .cover .sub{
+    margin-top:14px;
+    font-size:clamp(1rem,2.5vw,1.3rem);
+    font-style:italic;
+    text-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  .cover .stars{
+    font-size:1.6rem;
+    letter-spacing:8px;
+    margin-top:18px;
+    color:var(--amarillo);
+    text-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+
+  /* Contraportada */
+  .back{
+    background:
+      linear-gradient(rgba(26,60,140,.6), rgba(26,60,140,.6)),
+      url('https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/b28d93e1c118ac0d5a2376425682a9929316e164ccdf6c9c1aa6ddee3b73c976/image.webp') center/cover no-repeat;
+    color:#fff;
+  }
+  .back .quote{
+    font-size:clamp(1.1rem,3vw,1.6rem);
+    font-style:italic;
+    line-height:1.6;
+    max-width:480px;
+    text-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  .back .heart{
+    font-size:2.4rem;
+    margin-top:16px;
+  }
+
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .controls button{
+    font-family:inherit;
+    font-size:1rem;
+    padding:12px 22px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    background:#fff;
+    color:var(--azul);
+    font-weight:bold;
+    box-shadow:0 6px 16px rgba(0,0,0,.3);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .controls button:hover{transform:translateY(-2px);background:var(--amarillo);}
+  .controls button:disabled{opacity:.4;cursor:not-allowed;transform:none;background:#eee;}
+  .controls .dots{
+    display:flex;gap:7px;
+  }
+  .controls .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:rgba(255,255,255,.4);
+    transition:background .2s;
+  }
+  .controls .dot.on{background:var(--amarillo);}
+  .hint{
+    color:rgba(255,255,255,.75);
+    font-size:.85rem;
+    font-style:italic;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="book" id="book">
+    <!-- Portada -->
+    <div class="page cover active" data-i="0">
+      <div class="stars">★ ★ ★ ★ ★ ★ ★ ★</div>
+      <h1>Venezuela,<br>mi tierra querida</h1>
+      <div class="sub">Un recorrido por sus paisajes más hermosos</div>
+      <div class="stars">★ ★ ★ ★ ★ ★ ★ ★</div>
+    </div>
+
+    <!-- Páginas -->
+    <div class="page" data-i="1">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/152ba4f3bac27041ab2617edd60e44d25468d627ecd6f5990d015c6b36885b3a/image.webp" alt="Salto Ángel">
+      <h2>Salto Ángel</h2>
+      <p>La cascada más alta del mundo, cayendo desde los tepuyes de Canaima.</p>
+      <div class="num">1</div>
+    </div>
+
+    <div class="page" data-i="2">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/0582d086e2ba3d754e4710cd19f8d7eb57e93e708cabf959b8104cb2ddc0a91f/image.webp" alt="Los Roques">
+      <h2>Los Roques</h2>
+      <p>Aguas turquesa y playas de arena blanca en el Caribe.</p>
+      <div class="num">2</div>
+    </div>
+
+    <div class="page" data-i="3">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/f126f66acb830ab867de305cfb23273c9b763237883df9ad93534ff0bce674cd/image.webp" alt="Morrocoy">
+      <h2>Parque Nacional Morrocoy</h2>
+      <p>Cayos, manglares y aguas esmeralda llenas de vida.</p>
+      <div class="num">3</div>
+    </div>
+
+    <div class="page" data-i="4">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/60193432dd03fbb57f24195a3881537ae402a980b6d4287795b57aaa2413cc95/image.webp" alt="Mérida">
+      <h2>Mérida, Los Andes</h2>
+      <p>El Pico Bolívar y el teleférico más alto del mundo.</p>
+      <div class="num">4</div>
+    </div>
+
+    <div class="page" data-i="5">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/7ece7a84fda4491bbe7ef6263d8a734edf8f554a2759f6fc26a6b937d7e8ecde/image.webp" alt="Los Llanos">
+      <h2>Los Llanos</h2>
+      <p>Atardeceres dorados en la sabana, hogar del chigüire.</p>
+      <div class="num">5</div>
+    </div>
+
+    <div class="page" data-i="6">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/c72115ac007983fa37d7d9a8dad1040bb19be96368ef221294ce00b93932e2a7/image.webp" alt="Colonia Tovar">
+      <h2>Colonia Tovar</h2>
+      <p>Un pueblo alpino encantador entre montañas verdes.</p>
+      <div class="num">6</div>
+    </div>
+
+    <div class="page" data-i="7">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/661984453448937a51521d0b228744093292447b9a8738836cdda3567df2ba6d/image.webp" alt="Isla de Margarita">
+      <h2>Isla de Margarita</h2>
+      <p>Playas caribeñas de ensueño y palmeras al viento.</p>
+      <div class="num">7</div>
+    </div>
+
+    <div class="page" data-i="8">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/4cefb5836aefc9e591e43fd2315d5195630dd36502cc1687d43d0474ad130378/image.webp" alt="Monte Roraima">
+      <h2>Monte Roraima</h2>
+      <p>El tepuy místico que se eleva por encima de las nubes.</p>
+      <div class="num">8</div>
+    </div>
+
+    <div class="page" data-i="9">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/8034291fa105a72b2aa17d00388c78b1e907233a9a1bbaf13bc96fdcb150824a/image.webp" alt="Choroní">
+      <h2>Choroní</h2>
+      <p>Un pueblo colonial colorido camino al mar.</p>
+      <div class="num">9</div>
+    </div>
+
+    <div class="page" data-i="10">
+      <div class="band"></div>
+      <img src="https://mcp-tools-z-image-turbo.hf.space/--replicas/hjjmt/gradio_api/file=/tmp/gradio/58aa49db1f8e3e1ceb16f11b2caebc5ac6080e538a1427f6128c9bf5430b6e79/image.webp" alt="Delta del Orinoco">
+      <h2>Delta del Orinoco</h2>
+      <p>Ríos serpenteantes y palafitos warao en la selva.</p>
+      <div class="num">10</div>
+    </div>
+
+    <!-- Contraportada -->
+    <div class="page back" data-i="11">
+      <div class="quote">"Llevo a Venezuela en el corazón,<br>con sus montañas, sus mares<br>y su gente cálida."</div>
+      <div class="heart">💛💙❤️</div>
+      <div class="sub" style="margin-top:14px;font-style:italic;">Fin</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prev" aria-label="Anterior">← Anterior</button>
+    <div class="dots" id="dots"></div>
+    <button id="next" aria-label="Siguiente">Siguiente →</button>
+  </div>
+  <div class="hint">Usa los botones para pasar las páginas ✨</div>
+</div>
+
+<script>
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const dotsWrap = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  let current = 0;
+
+  // Crear puntos de navegación
+  pages.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot';
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function goTo(i){
+    if(i < 0 || i >= pages.length) return;
+    pages[current].classList.remove('active');
+    dots[current].classList.remove('on');
+    current = i;
+    pages[current].classList.add('active');
+    dots[current].classList.add('on');
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === pages.length - 1;
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight') goTo(current + 1);
+    if(e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  goTo(0);
+</script>
+</body>
+</html>
